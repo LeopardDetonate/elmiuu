@@ -1,0 +1,52 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "rhood-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Terminal CLI for the Robinhood trading API"
+readme = "README.md"
+keywords = ["robinhood", "trading", "cli", "stocks"]
+categories = ["command-line-utilities", "finance"]
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/rhood-{ target }.{ archive-format }"
+bin-dir = "rhood{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rhood"
+path = "src/main.rs"
+
+[dependencies]
+rhood-core = { workspace = true, features = ["clap"] }
+secrecy.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+clap = { version = "4.6.10", features = ["derive"] }
+comfy-table = "8.0.1"
+dialoguer = "0.12.1"
+jiff.workspace = true
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+rust_decimal.workspace = true
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"

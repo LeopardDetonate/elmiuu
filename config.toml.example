@@ -1,0 +1,199 @@
+# Rhood - Example Configuration
+#
+# Copy this file to one of:
+#   ~/.config/rhood/config.toml   (default location)
+#   any path via: rhood --config /path/to/config.toml
+#   any path via: RHOOD_CONFIG=/path/to/config.toml
+#
+# Values below show their defaults unless noted. OAuth mode requires at least
+# one [[mcp.registered_clients]] entry.
+#
+# Environment variables override config.toml values.
+# CLI flags override environment variables.
+
+# Prevent order placement and cancellation (default: true)
+# Env: RHOOD_READ_ONLY=true
+read_only = true
+
+[auth]
+# Robinhood account credentials
+# Env: RHOOD_USERNAME, RHOOD_PASSWORD, RHOOD_MFA
+# username = ""
+# password = ""
+# mfa_secret = ""
+
+# OAuth2 client identifier
+# Env: RHOOD_CLIENT_ID
+client_id = "c82SH0WZOsabOXGP2sxqcj34FxkvfnWRZBKlBjFS"
+
+# Secret file alternatives (Docker _FILE convention).
+# Reads the file at load time, trims whitespace. Cannot be set
+# alongside the direct value, only set one or the other.
+# Env: RHOOD_PASSWORD_FILE, RHOOD_MFA_FILE, RHOOD_DEVICE_TOKEN_FILE
+# password_file = "/run/secrets/rhood-password"
+# mfa_secret_file = "/run/secrets/rhood-mfa"
+# device_token_file = "/run/secrets/rhood-device-token"
+
+# Persistent device token (auto-generated if omitted)
+# Env: RHOOD_DEVICE_TOKEN
+# device_token = ""
+
+# Access token lifetime in seconds
+# Env: RHOOD_TOKEN_EXPIRY_SECS
+token_expiry_secs = 86400
+
+# Path to cached auth token
+# Env: RHOOD_TOKEN_CACHE_PATH
+token_cache_path = "~/.rhood/.rhood-token"
+
+[api]
+# Robinhood API base URLs
+# Env: RHOOD_API_URL, RHOOD_PHOENIX_URL, RHOOD_BONFIRE_URL
+base_url = "https://api.robinhood.com"
+phoenix_url = "https://phoenix.robinhood.com"
+bonfire_url = "https://bonfire.robinhood.com"
+
+[device_verification]
+# Polling interval and timeout for device verification flow (seconds)
+# Env: RHOOD_DV_POLL_INTERVAL_SECS, RHOOD_DV_TIMEOUT_SECS
+poll_interval_secs = 5
+timeout_secs = 120
+
+[log]
+# Log level: trace, debug, info, warn, error
+# Env: RHOOD_LOG_LEVEL
+level = "info"
+
+[http]
+# Total request and TCP connection timeouts in seconds.
+# Env: RHOOD_HTTP_REQUEST_TIMEOUT_SECS, RHOOD_HTTP_CONNECT_TIMEOUT_SECS
+request_timeout_secs = 30
+connect_timeout_secs = 10
+
+# Authenticated GET requests share one pacing and retry policy across every
+# clone of a RobinhoodClient. Request starts are spaced by this interval.
+# Env: RHOOD_HTTP_READ_REQUEST_INTERVAL_MS
+read_request_interval_ms = 250
+
+# Total attempts for authenticated GET requests after connection errors,
+# timeouts, or HTTP 429. Writes and 5xx/API/JSON failures are never retried.
+# Env: RHOOD_HTTP_READ_MAX_ATTEMPTS
+read_max_attempts = 3
+
+# Initial retry backoff in milliseconds; subsequent transient retries double.
+# Retry delays and valid Retry-After values are capped at 60 seconds. A
+# Retry-After above the cap is returned immediately instead of retried early.
+# Env: RHOOD_HTTP_READ_RETRY_BACKOFF_MS
+read_retry_backoff_ms = 250
+
+# All three read resilience values must be positive. Zero or malformed values
+# fail configuration loading instead of falling back to defaults.
+
+[mcp]
+# MCP server settings (used by rhood-mcp)
+
+# Bind address and port for HTTP transport
+# Env: RHOOD_MCP_HOST, RHOOD_MCP_PORT
+# host = "127.0.0.1"
+# port = 8080
+
+# Hostnames accepted in the inbound `Host` header (DNS-rebinding guard).
+# Defaults to loopback, so binding to a non-loopback address REQUIRES setting
+# this: requests carrying your public hostname are otherwise rejected with 403
+# before reaching a handler. Env: RHOOD_MCP_ALLOWED_HOSTS (comma-separated).
+# Entries may include a port, e.g. "example.com:8443".
+# An empty list disables the check and accepts any Host.
+# allowed_hosts = ["localhost", "127.0.0.1", "::1"]
+
+# External base URL for OAuth metadata discovery.
+# Falls back to http://{host}:{port} if unset. Set this to your
+# public HTTPS URL for production deployments.
+# Env: RHOOD_MCP_BASE_URL
+# base_url = "https://mcp.example.com"
+
+# Static bearer token for auth_mode="token"
+# Env: RHOOD_MCP_TOKEN
+# token = ""
+
+# Secret file alternative for MCP bearer token
+# Env: RHOOD_MCP_TOKEN_FILE
+# token_file = "/run/secrets/rhood-mcp-token"
+
+# Auth mode: "token" (default), "oauth", or "none"
+# - token: static bearer token (requires token/token_file above)
+# - oauth: OAuth 2.1 with PKCE, preregistered clients, consent screen
+# - none: no authentication (loopback-only, for local development)
+# Env: RHOOD_MCP_AUTH_MODE
+# auth_mode = "token"
+
+# OAuth registered client registry. This is TOML-only: there is no CLI flag or
+# environment-variable encoding. OAuth mode requires at least one entry. Choose
+# a stable client_id and configure every redirect URI the client may send; both
+# values must match an authorization request exactly.
+#
+# [[mcp.registered_clients]]
+# client_id = "local-desktop"
+# client_name = "Local Desktop Client"
+# redirect_uris = ["http://127.0.0.1:8123/oauth/callback"]
+
+# OAuth: optional PIN for consent screen (recommended for non-loopback)
+# Env: RHOOD_MCP_OAUTH_PIN
+# oauth_pin = ""
+
+# OAuth: PIN secret file (_FILE convention)
+# Env: RHOOD_MCP_OAUTH_PIN_FILE
+# oauth_pin_file = "/run/secrets/rhood-mcp-oauth-pin"
+
+# OAuth: access token lifetime in seconds (default: 3600 = 1 hour)
+# Env: RHOOD_MCP_OAUTH_TOKEN_EXPIRY_SECS
+# oauth_token_expiry_secs = 3600
+
+# OAuth: authorization code TTL in seconds (default: 60 = 1 minute)
+# How long an authorization code remains valid after issuance.
+# Env: RHOOD_MCP_OAUTH_AUTH_CODE_TTL_SECS
+# oauth_auth_code_ttl_secs = 60
+
+# OAuth: CSRF nonce TTL in seconds (default: 600 = 10 minutes)
+# How long a CSRF nonce on the consent page remains valid.
+# Env: RHOOD_MCP_OAUTH_CSRF_NONCE_TTL_SECS
+# oauth_csrf_nonce_ttl_secs = 600
+
+# OAuth: expired entry sweep interval in seconds (default: 300 = 5 minutes)
+# How often the background task purges expired auth codes, tokens, and nonces.
+# Env: RHOOD_MCP_OAUTH_SWEEP_INTERVAL_SECS
+# oauth_sweep_interval_secs = 300
+
+# Ceiling on a single tool response payload, in bytes. Oversized responses are
+# replaced with a bounded JSON error. Default: 262144 (256 KiB).
+# Env: RHOOD_MCP_MAX_RESPONSE_BYTES
+# max_response_bytes = 262144
+
+# OAuth: CORS allowed origins for OAuth endpoints (default: localhost only)
+# Set to ["*"] to allow all origins. Comma-separated for env var.
+# Env: RHOOD_MCP_OAUTH_CORS_ORIGINS=http://localhost,http://127.0.0.1,http://[::1]
+[mcp.oauth_cors]
+# origins = ["http://localhost", "http://127.0.0.1", "http://[::1]"]
+
+# Tool invocation rate limits. Every allowed tools/call attempt consumes both
+# its authenticated Principal's allowance and the process-wide allowance.
+# Tokens refill continuously; all values must be greater than zero.
+[mcp.rate_limit.read]
+# Env: RHOOD_MCP_RATE_LIMIT_READ_PER_PRINCIPAL_PER_MINUTE
+# per_principal_per_minute = 60
+# Env: RHOOD_MCP_RATE_LIMIT_READ_PER_PRINCIPAL_BURST
+# per_principal_burst = 20
+# Env: RHOOD_MCP_RATE_LIMIT_READ_GLOBAL_PER_MINUTE
+# global_per_minute = 300
+# Env: RHOOD_MCP_RATE_LIMIT_READ_GLOBAL_BURST
+# global_burst = 100
+
+[mcp.rate_limit.write]
+# The default burst of 2 permits an order's stage and confirmation calls.
+# Env: RHOOD_MCP_RATE_LIMIT_WRITE_PER_PRINCIPAL_PER_MINUTE
+# per_principal_per_minute = 6
+# Env: RHOOD_MCP_RATE_LIMIT_WRITE_PER_PRINCIPAL_BURST
+# per_principal_burst = 2
+# Env: RHOOD_MCP_RATE_LIMIT_WRITE_GLOBAL_PER_MINUTE
+# global_per_minute = 30
+# Env: RHOOD_MCP_RATE_LIMIT_WRITE_GLOBAL_BURST
+# global_burst = 10
